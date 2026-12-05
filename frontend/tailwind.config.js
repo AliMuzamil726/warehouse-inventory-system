@@ -1,0 +1,2 @@
+export default { content:['./index.html','./src/**/*.{js,jsx}'],
+  theme:{ extend:{ fontFamily:{ sans:['Inter','system-ui','Segoe UI','Arial','sans-serif'] } } }, plugins:[] }
