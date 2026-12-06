@@ -1,4 +1,5 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-body{ background:#f8fafc; color:#0f172a; }
+body{ background:#f4f4f5; color:#18181b; font-family:Inter,system-ui,"Segoe UI",Arial,sans-serif; }
 input,select,textarea{ outline:none; }
-input:focus,select:focus,textarea:focus{ border-color:#0f766e !important; box-shadow:0 0 0 3px rgba(15,118,110,.12); }
+input:focus,select:focus,textarea:focus{ border-color:#ea580c !important; box-shadow:0 0 0 2px rgba(234,88,12,.18); }
+::selection{ background:#fed7aa; }

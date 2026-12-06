@@ -56,60 +56,69 @@ export async function exportCsv(path, filename) {
 }
 export const money = n => 'PKR ' + Number(n || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 })
 export const label = s => String(s || '').replaceAll('_', ' ').replace(/\b\w/g, c => c.toUpperCase())
+export function StockBar({ quantity, reorder }) {
+  const pct = reorder > 0 ? Math.min(100, Math.round(quantity / (reorder * 2) * 100)) : (quantity > 0 ? 100 : 0)
+  const color = quantity <= reorder ? 'bg-red-500' : quantity <= reorder * 1.5 ? 'bg-orange-500' : 'bg-slate-700'
+  return <span className="block w-28 h-1.5 bg-zinc-200 rounded-sm overflow-hidden mt-1.5">
+    <span className={`block h-1.5 ${color}`} style={{ width: `${pct}%` }} />
+  </span>
+}
 
 const BADGE = {
-  available: 'bg-emerald-50 text-emerald-700 border-emerald-200', paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  checked_in: 'bg-emerald-50 text-emerald-700 border-emerald-200', in: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  confirmed: 'bg-blue-50 text-blue-700 border-blue-200', occupied: 'bg-amber-50 text-amber-700 border-amber-200',
-  pending: 'bg-amber-50 text-amber-700 border-amber-200', maintenance: 'bg-red-50 text-red-700 border-red-200',
-  cancelled: 'bg-red-50 text-red-700 border-red-200', out: 'bg-red-50 text-red-700 border-red-200',
-  checked_out: 'bg-slate-100 text-slate-600 border-slate-200',
+  available: 'bg-emerald-50 text-emerald-700 border-emerald-300', paid: 'bg-emerald-50 text-emerald-700 border-emerald-300',
+  checked_in: 'bg-emerald-50 text-emerald-700 border-emerald-300', in: 'bg-emerald-600 text-white border-emerald-600',
+  confirmed: 'bg-slate-100 text-slate-700 border-slate-300', occupied: 'bg-orange-50 text-orange-700 border-orange-300',
+  pending: 'bg-orange-50 text-orange-700 border-orange-300', maintenance: 'bg-red-50 text-red-700 border-red-300',
+  cancelled: 'bg-red-50 text-red-700 border-red-300', out: 'bg-orange-600 text-white border-orange-600',
+  checked_out: 'bg-zinc-100 text-zinc-600 border-zinc-300',
 }
 export const Badge = ({ value }) => (
-  <span className={`inline-block px-2 py-0.5 rounded-full border text-xs font-medium ${BADGE[value] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{label(value)}</span>
+  <span className={`inline-block px-1.5 py-0.5 rounded-sm border font-mono text-[11px] font-bold uppercase tracking-wide ${BADGE[value] || 'bg-zinc-100 text-zinc-600 border-zinc-300'}`}>{label(value)}</span>
 )
 
 export function Stat({ title, value, sub }) {
-  return <div className="bg-white border border-slate-200 rounded-lg p-4">
-    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{title}</p>
-    <p className="text-2xl font-semibold mt-1">{value}</p>
-    {sub && <p className="text-xs text-slate-500 mt-1">{sub}</p>}
+  return <div className="bg-white px-4 py-3.5">
+    <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+      <span className="w-2 h-2 bg-orange-600 shrink-0" />{title}
+    </p>
+    <p className="font-mono text-[26px] leading-tight font-semibold text-slate-900 mt-1 tabular-nums">{value}</p>
+    {sub && <p className="text-xs text-zinc-500 mt-0.5 font-mono">{sub}</p>}
   </div>
 }
 
 export function BarChart({ title, data }) {
   const max = Math.max(1, ...(data || []).map(d => d.value))
-  return <div className="bg-white border border-slate-200 rounded-lg p-4">
-    <h3 className="font-semibold text-sm mb-4">{title}</h3>
+  return <div className="bg-white border border-zinc-300 rounded-md p-4">
+    <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-4">{title}</h3>
     <div className="space-y-3">
       {(data || []).map(d => <div key={d.label} className="flex items-center gap-3 text-sm">
-        <span className="w-32 shrink-0 text-slate-600 truncate">{label(d.label)}</span>
-        <div className="flex-1 h-5 bg-slate-100 rounded"><div className="h-5 bg-teal-700 rounded" style={{ width: `${Math.max(4, d.value / max * 100)}%` }} /></div>
-        <span className="w-10 text-right font-medium">{d.value}</span>
+        <span className="w-32 shrink-0 text-zinc-600 truncate text-[13px]">{label(d.label)}</span>
+        <div className="flex-1 h-4 bg-zinc-100 rounded-sm"><div className="h-4 bg-orange-500 rounded-sm" style={{ width: `${Math.max(4, d.value / max * 100)}%` }} /></div>
+        <span className="w-14 text-right font-mono font-semibold tabular-nums">{Number(d.value).toLocaleString()}</span>
       </div>)}
-      {(!data || data.length === 0) && <p className="text-sm text-slate-500">No data yet.</p>}
+      {(!data || data.length === 0) && <p className="text-sm text-zinc-500">No data yet.</p>}
     </div>
   </div>
 }
 
 export function Table({ columns, rows, empty = 'No records found.' }) {
-  return <div className="overflow-x-auto bg-white border border-slate-200 rounded-lg">
-    <table className="w-full text-sm">
-      <thead><tr className="bg-slate-50 text-left text-slate-500 text-xs uppercase tracking-wide">
-        {columns.map(c => <th key={c.key} className="px-4 py-3 font-medium">{c.title}</th>)}
+  return <div className="overflow-x-auto bg-white border border-zinc-300 rounded-md">
+    <table className="w-full text-[13px]">
+      <thead><tr className="bg-slate-800 text-left text-zinc-200 text-[11px] uppercase tracking-[0.12em]">
+        {columns.map(c => <th key={c.key} className="px-3 py-2.5 font-bold whitespace-nowrap">{c.title}</th>)}
       </tr></thead>
       <tbody>
-        {rows.map((r, i) => <tr key={r.id ?? i} className="border-t border-slate-100 hover:bg-slate-50">
-          {columns.map(c => <td key={c.key} className="px-4 py-3">{c.render ? c.render(r) : (r[c.key] ?? '-')}</td>)}
+        {rows.map((r, i) => <tr key={r.id ?? i} className="border-t border-zinc-200 odd:bg-white even:bg-zinc-50 hover:bg-orange-50/70">
+          {columns.map(c => <td key={c.key} className="px-3 py-2 text-zinc-800 align-top">{c.render ? c.render(r) : (r[c.key] ?? '-')}</td>)}
         </tr>)}
-        {rows.length === 0 && <tr><td colSpan={columns.length} className="px-4 py-8 text-center text-slate-500">{empty}</td></tr>}
+        {rows.length === 0 && <tr><td colSpan={columns.length} className="px-3 py-8 text-center text-zinc-500 font-mono text-xs uppercase tracking-wide">{empty}</td></tr>}
       </tbody>
     </table>
   </div>
 }
 
-const inputCls = 'w-full border border-slate-300 rounded-md px-3 py-2 text-sm bg-white'
-const btnCls = 'px-4 py-2 rounded-md text-sm font-medium'
+const inputCls = 'w-full border border-zinc-400 rounded-sm px-2.5 py-1.5 text-[13px] bg-white text-slate-900 placeholder:text-zinc-400'
+const btnCls = 'px-3.5 py-1.5 rounded-sm text-[13px] font-semibold uppercase tracking-wide transition-colors'
 
 export function CrudPage({ title, subtitle, endpoint, fields, columns, searchPlaceholder = 'Search...',
                            filter, allowEdit = true, onChanged, addLabel,
@@ -205,21 +214,21 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns, searchPla
     } catch (e) { setError(e.message) } finally { setExporting(false) }
   }
   const cols = [...columns, { key: '_actions', title: 'Actions', render: r => <span className="flex gap-2">
-    {allowEdit && <button onClick={() => openEdit(r)} className="text-teal-700 font-medium hover:underline">Edit</button>}
+    {allowEdit && <button onClick={() => openEdit(r)} className="text-orange-700 font-semibold hover:underline">Edit</button>}
     <button onClick={() => remove(r)} className="text-red-600 font-medium hover:underline">Delete</button></span> }]
 
   return <div>
-    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-      <div><h2 className="text-xl font-semibold">{title}</h2><p className="text-sm text-slate-500">{subtitle}</p></div>
+    <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+      <div><h2 className="text-lg font-bold uppercase tracking-wide text-slate-900 flex items-center gap-2.5"><span className="w-2.5 h-5 bg-orange-600 inline-block" />{title}</h2><p className="text-[13px] text-zinc-500 mt-1 max-w-3xl">{subtitle}</p></div>
       <div className="flex gap-2">
         {exportPath && <button onClick={handleExport} disabled={exporting}
-          className={`${btnCls} border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-60`}>
+          className={`${btnCls} border border-zinc-400 bg-white text-slate-700 hover:bg-zinc-100 disabled:opacity-60`}>
           {exporting ? 'Exporting...' : 'Export CSV'}</button>}
-        <button onClick={openAdd} className={`${btnCls} bg-teal-700 text-white hover:bg-teal-800`}>{addLabel || `Add ${title.replace(/s$/, '')}`}</button>
+        <button onClick={openAdd} className={`${btnCls} bg-orange-600 text-white hover:bg-orange-700`}>{addLabel || `Add ${title.replace(/s$/, '')}`}</button>
       </div>
     </div>
-    {notice && <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-md px-4 py-3">{notice}</div>}
-    <div className="flex flex-wrap gap-3 mb-4">
+    {notice && <div className="mb-3 bg-emerald-50 border-l-4 border-emerald-600 text-emerald-800 text-[13px] font-medium rounded-sm px-3 py-2.5">{notice}</div>}
+    <div className="flex flex-wrap gap-2 mb-3 items-center">
       <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder={searchPlaceholder} className={`${inputCls} max-w-xs`} />
       {filter && <select value={filterVal} onChange={e => { setFilterVal(e.target.value); setPage(1) }} className={`${inputCls} max-w-[200px]`}>
         <option value="">{filter.allLabel}</option>
@@ -229,15 +238,15 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns, searchPla
         className={`${inputCls} max-w-[220px]`} aria-label="Sort by">
         {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>}
-      <span className="text-sm text-slate-500 self-center">{total} record{total !== 1 ? 's' : ''}</span>
+      <span className="text-xs text-zinc-500 self-center font-mono uppercase tracking-wide">{total} record{total !== 1 ? 's' : ''}</span>
     </div>
-    {error && !showForm && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3">{error}</div>}
-    {showForm && <form onSubmit={submit} noValidate className="mb-4 bg-white border border-slate-200 rounded-lg p-4">
-      <h3 className="font-semibold text-sm mb-3">{editing ? 'Edit record' : 'New record'}</h3>
-      {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-3 py-2">{error}</div>}
+    {error && !showForm && <div className="mb-3 bg-red-50 border-l-4 border-red-600 text-red-700 text-[13px] rounded-sm px-3 py-2.5">{error}</div>}
+    {showForm && <form onSubmit={submit} noValidate className="mb-3 bg-white border border-zinc-300 border-l-4 border-l-orange-600 rounded-md p-4">
+      <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-3">{editing ? 'Edit record' : 'New record'}</h3>
+      {error && <div className="mb-3 bg-red-50 border-l-4 border-red-600 text-red-700 text-[13px] rounded-sm px-3 py-2">{error}</div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {fields.map(f => <label key={f.key} className="text-sm">
-          <span className="block text-slate-600 mb-1">{f.label}{f.required ? ' *' : ''}</span>
+          <span className="block text-zinc-600 mb-1 text-[11px] font-bold uppercase tracking-wide">{f.label}{f.required ? ' *' : ''}</span>
           {f.type === 'select'
             ? <select value={form[f.key] ?? ''} onChange={e => setForm({ ...form, [f.key]: e.target.value })}
                 className={`${inputCls} ${fieldErrors[f.key] ? 'border-red-400' : ''}`}>
@@ -251,20 +260,20 @@ export function CrudPage({ title, subtitle, endpoint, fields, columns, searchPla
         </label>)}
       </div>
       <div className="flex gap-2 mt-4">
-        <button type="submit" disabled={saving} className={`${btnCls} bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-60`}>
+        <button type="submit" disabled={saving} className={`${btnCls} bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-60`}>
           {saving ? 'Saving...' : (editing ? 'Save changes' : 'Create')}</button>
-        <button type="button" onClick={() => setShowForm(false)} className={`${btnCls} border border-slate-300 hover:bg-slate-50`}>Cancel</button>
+        <button type="button" onClick={() => setShowForm(false)} className={`${btnCls} border border-zinc-400 text-slate-700 hover:bg-zinc-100`}>Cancel</button>
       </div>
     </form>}
-    {loading ? <p className="text-sm text-slate-500">Loading...</p>
+    {loading ? <p className="text-xs text-zinc-500 font-mono uppercase tracking-wide">Loading...</p>
       : <Table columns={cols} rows={rows} empty={search || filterVal ? 'No records match your search.' : 'No records yet. Use the button above to add the first one.'} />}
-    {paginated && !loading && <div className="flex items-center justify-between mt-4">
-      <span className="text-sm text-slate-500">Page {page} of {totalPages}</span>
+    {paginated && !loading && <div className="flex items-center justify-between mt-3">
+      <span className="text-xs text-zinc-500 font-mono uppercase tracking-wide">Page {page} of {totalPages}</span>
       <div className="flex gap-2">
         <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page <= 1}
-          className={`${btnCls} border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50`}>Previous</button>
+          className={`${btnCls} border border-zinc-400 bg-white text-slate-700 hover:bg-zinc-100 disabled:opacity-50`}>Previous</button>
         <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}
-          className={`${btnCls} border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50`}>Next</button>
+          className={`${btnCls} border border-zinc-400 bg-white text-slate-700 hover:bg-zinc-100 disabled:opacity-50`}>Next</button>
       </div>
     </div>}
   </div>
@@ -290,64 +299,82 @@ export function LoginPage({ title, subtitle, onLogin }) {
     } catch (err) { setError(err.message) } finally { setLoading(false) }
   }
 
-  return <div className="min-h-screen flex items-center justify-center px-4">
-    <div className="w-full max-w-sm bg-white border border-slate-200 rounded-lg p-6">
-      <div className="flex items-center gap-3 mb-1">
-        <div className="w-9 h-9 rounded-md bg-teal-700 text-white flex items-center justify-center font-bold">{title[0]}</div>
-        <div><p className="font-semibold leading-tight">{title}</p><p className="text-xs text-slate-500">{subtitle}</p></div>
+  return <div className="min-h-screen bg-slate-900 border-t-8 border-orange-600 flex items-center justify-center px-4 py-10">
+    <div className="w-full max-w-md">
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-11 h-11 rounded-sm bg-orange-600 text-white flex items-center justify-center font-mono font-bold text-xl">{title[0]}</div>
+        <div>
+          <p className="font-bold uppercase tracking-wide text-white leading-tight">{title}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-orange-400">{subtitle}</p>
+        </div>
+        <span className="ml-auto font-mono text-[11px] text-zinc-500 uppercase tracking-widest hidden sm:block">WH-01</span>
       </div>
-      <h2 className="text-lg font-semibold mt-4 mb-1">Sign in</h2>
-      <p className="text-sm text-slate-500 mb-4">Enter your credentials to continue.</p>
-      {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-3 py-2">{error}</div>}
-      <form onSubmit={submit} noValidate className="space-y-3">
-        <label className="block text-sm">
-          <span className="block text-slate-600 mb-1">Username</span>
-          <input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" className={inputCls} />
-        </label>
-        <label className="block text-sm">
-          <span className="block text-slate-600 mb-1">Password</span>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" className={inputCls} />
-        </label>
-        <button type="submit" disabled={loading}
-          className="w-full px-4 py-2 rounded-md text-sm font-medium bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-60">
-          {loading ? 'Signing in...' : 'Sign in'}
-        </button>
-      </form>
-      <p className="text-xs text-slate-400 mt-4">Default login: admin / admin123</p>
+      <div className="bg-white rounded-md overflow-hidden shadow-2xl">
+        <div className="h-1.5 bg-orange-600" />
+        <div className="p-6">
+          <h2 className="text-base font-bold uppercase tracking-wide text-slate-900">Operator sign in</h2>
+          <p className="text-[13px] text-zinc-500 mt-1 mb-5">Enter your credentials to access stock control.</p>
+          {error && <div className="mb-4 bg-red-50 border-l-4 border-red-600 text-red-700 text-[13px] rounded-sm px-3 py-2">{error}</div>}
+          <form onSubmit={submit} noValidate className="space-y-4">
+            <label className="block">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-zinc-600 mb-1">Username</span>
+              <input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username" className={`${inputCls} font-mono`} />
+            </label>
+            <label className="block">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-zinc-600 mb-1">Password</span>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" className={`${inputCls} font-mono`} />
+            </label>
+            <button type="submit" disabled={loading}
+              className="w-full px-4 py-2.5 rounded-sm text-[13px] font-bold uppercase tracking-widest bg-orange-600 text-white hover:bg-orange-700 disabled:opacity-60 transition-colors">
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
+          <p className="font-mono text-[11px] text-zinc-400 mt-5 uppercase tracking-wide">Default login: admin / admin123</p>
+        </div>
+      </div>
+      <p className="font-mono text-[11px] text-zinc-500 mt-4 uppercase tracking-widest text-center">Local system &middot; SQLite</p>
     </div>
   </div>
 }
 
 export function Shell({ title, subtitle, nav, view, setView, user, onLogout, children }) {
-  return <div className="min-h-screen flex">
-    <aside className="w-60 shrink-0 bg-white border-r border-slate-200 hidden md:flex flex-col">
-      <div className="p-5 border-b border-slate-100">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-md bg-teal-700 text-white flex items-center justify-center font-bold">{title[0]}</div>
-          <div><p className="font-semibold leading-tight">{title}</p><p className="text-xs text-slate-500">{subtitle}</p></div>
+  return <div className="min-h-screen flex bg-zinc-100">
+    <aside className="w-60 shrink-0 bg-slate-900 text-zinc-300 hidden md:flex flex-col">
+      <div className="px-4 py-4 border-b border-white/10 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-sm bg-orange-600 text-white flex items-center justify-center font-mono font-bold text-lg shrink-0">{title[0]}</div>
+        <div className="min-w-0">
+          <p className="font-bold uppercase tracking-wide text-white text-sm leading-tight truncate">{title}</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-orange-400">{subtitle}</p>
         </div>
       </div>
-      <nav className="p-3 space-y-1">
-        {nav.map(n => <button key={n.key} onClick={() => setView(n.key)}
-          className={`w-full text-left px-3 py-2 rounded-md text-sm font-medium ${view === n.key ? 'bg-teal-50 text-teal-800' : 'text-slate-600 hover:bg-slate-50'}`}>{n.label}</button>)}
+      <p className="px-4 pt-4 pb-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">Operations</p>
+      <nav className="px-2 space-y-0.5">
+        {nav.map((n, i) => <button key={n.key} onClick={() => setView(n.key)}
+          className={`w-full text-left px-3 py-2 rounded-sm text-[13px] font-medium flex items-center gap-2.5 transition-colors ${view === n.key ? 'bg-orange-600 text-white font-semibold' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}>
+          <span className={`font-mono text-[10px] ${view === n.key ? 'text-orange-200' : 'text-zinc-600'}`}>{String(i + 1).padStart(2, '0')}</span>{n.label}
+        </button>)}
       </nav>
-      <div className="mt-auto p-4 border-t border-slate-100">
-        <p className="text-sm font-medium">{user ? user.username : ''}</p>
-        <p className="text-xs text-slate-400 mb-3">Local system - data stored in SQLite</p>
-        <button onClick={onLogout} className="w-full px-3 py-2 rounded-md text-sm font-medium border border-slate-300 hover:bg-slate-50">Logout</button>
+      <div className="mt-auto px-4 py-4 border-t border-white/10">
+        <p className="font-mono text-sm text-white">{user ? user.username : ''}</p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-3">Operator &middot; local SQLite</p>
+        <button onClick={onLogout} className="w-full px-3 py-1.5 rounded-sm text-[12px] font-bold uppercase tracking-widest border border-zinc-600 text-zinc-200 hover:border-orange-500 hover:text-orange-400 transition-colors">Logout</button>
       </div>
     </aside>
     <div className="flex-1 min-w-0">
-      <header className="bg-white border-b border-slate-200 px-4 md:px-6 py-3 flex items-center gap-3 overflow-x-auto">
-        <span className="font-semibold md:hidden">{title}</span>
-        <div className="flex gap-2 md:hidden">
+      <header className="bg-white border-b border-zinc-300 px-4 md:px-6 py-2.5 flex items-center gap-3 overflow-x-auto">
+        <span className="font-bold uppercase tracking-wide text-sm md:hidden">{title}</span>
+        <div className="flex gap-1.5 md:hidden">
           {nav.map(n => <button key={n.key} onClick={() => setView(n.key)}
-            className={`px-3 py-1.5 rounded-md text-sm whitespace-nowrap ${view === n.key ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600'}`}>{n.label}</button>)}
+            className={`px-2.5 py-1 rounded-sm text-[13px] whitespace-nowrap font-medium ${view === n.key ? 'bg-orange-600 text-white' : 'bg-zinc-100 text-zinc-600'}`}>{n.label}</button>)}
         </div>
-        <span className="hidden md:block text-sm text-slate-500">{nav.find(n => n.key === view)?.label}</span>
-        <button onClick={onLogout} className="ml-auto md:hidden px-3 py-1.5 rounded-md text-sm border border-slate-300 whitespace-nowrap">Logout</button>
+        <span className="hidden md:flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+          Warehouse / <span className="text-slate-900 font-bold">{nav.find(n => n.key === view)?.label}</span>
+        </span>
+        <span className="hidden md:block ml-auto font-mono text-[11px] uppercase tracking-widest text-zinc-400">{new Date().toISOString().slice(0, 10)}</span>
+        <button onClick={onLogout} className="ml-auto md:hidden px-2.5 py-1 rounded-sm text-[13px] border border-zinc-400 whitespace-nowrap">Logout</button>
       </header>
-      <main className="p-4 md:p-6 max-w-[1200px] mx-auto">{children}</main>
+      <main className="p-4 md:p-6 max-w-[1280px] mx-auto">{children}</main>
     </div>
   </div>
 }
@@ -357,35 +384,54 @@ function Dashboard({ go }) {
   const [d, setD] = useState(null); const [err, setErr] = useState('')
   useEffect(() => { api('/api/dashboard').then(setD).catch(e => setErr(e.message)) }, [])
   if (err) return <p className="text-red-600 text-sm">Could not load dashboard: {err}. Is the backend running on port 8000?</p>
-  if (!d) return <p className="text-sm text-slate-500">Loading dashboard...</p>
+  if (!d) return <p className="text-xs text-zinc-500 font-mono uppercase tracking-wide">Loading dashboard...</p>
   return <div>
-    <div className="flex flex-wrap justify-between gap-3 mb-4">
-      <div><h2 className="text-xl font-semibold">Dashboard</h2><p className="text-sm text-slate-500">Stock levels, value and movement at a glance.</p></div>
-      <button onClick={() => go('transactions')} className="px-4 py-2 rounded-md text-sm font-medium bg-teal-700 text-white hover:bg-teal-800">Stock In / Out</button>
+    <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+      <div>
+        <h2 className="text-lg font-bold uppercase tracking-wide text-slate-900 flex items-center gap-2.5"><span className="w-2.5 h-5 bg-orange-600 inline-block" />Dashboard</h2>
+        <p className="text-[13px] text-zinc-500 mt-1">Stock levels, value and movement at a glance.</p>
+      </div>
+      <button onClick={() => go('transactions')} className="px-3.5 py-1.5 rounded-sm text-[13px] font-semibold uppercase tracking-wide bg-orange-600 text-white hover:bg-orange-700 transition-colors">Stock In / Out</button>
     </div>
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-300 border border-zinc-300 rounded-md overflow-hidden mb-4">
       <Stat title="Products" value={d.total_products} sub={`${d.total_suppliers} suppliers`} />
-      <Stat title="Units in Stock" value={Number(d.total_units).toLocaleString()} sub={`${d.total_transactions} transactions recorded`} />
+      <Stat title="Units in Stock" value={Number(d.total_units).toLocaleString()} sub={`${d.total_transactions} transactions`} />
       <Stat title="Inventory Value" value={money(d.inventory_value)} sub="at cost price" />
       <Stat title="Low Stock Alerts" value={d.low_stock_count} sub={`+${d.stock_in_today} in / -${d.stock_out_today} out today`} />
     </div>
-    {d.low_stock.length > 0 && <div className="mb-4 bg-amber-50 border border-amber-200 rounded-lg p-4">
-      <div className="flex justify-between items-center mb-2">
-        <h3 className="font-semibold text-sm text-amber-800">Low Stock - reorder soon</h3>
-        <button onClick={() => go('lowstock')} className="text-sm font-medium text-amber-800 hover:underline">View all</button>
+    <div className="grid lg:grid-cols-5 gap-4 mb-4 items-start">
+      <div className="lg:col-span-3 space-y-4">
+        <BarChart title="Units in Stock by Category" data={d.stock_by_category} />
+        <div>
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-800 mb-2">Recent Stock Movement</h3>
+          <Table rows={d.recent_transactions} columns={[
+            { key: 'product_name', title: 'Product', render: r => <span className="font-medium text-slate-900">{r.product_name}<span className="block font-mono text-[11px] text-zinc-400">{r.sku}</span></span> },
+            { key: 'type', title: 'Type', render: r => <Badge value={r.type} /> },
+            { key: 'quantity', title: 'Qty', render: r => <span className={`font-mono font-bold tabular-nums ${r.type === 'in' ? 'text-emerald-700' : 'text-orange-700'}`}>{r.type === 'in' ? '+' : '-'}{Number(r.quantity).toLocaleString()}</span> },
+            { key: 'created_at', title: 'Date', render: r => <span className="font-mono text-xs">{r.created_at}</span> }]} />
+        </div>
       </div>
-      <ul className="text-sm text-amber-900 space-y-1">
-        {d.low_stock.slice(0, 5).map(p => <li key={p.id}>{p.name} ({p.sku}) - only <strong>{p.quantity} {p.unit}</strong> left, reorder level {p.reorder_level}</li>)}
-      </ul>
-    </div>}
-    <div className="grid lg:grid-cols-2 gap-4">
-      <BarChart title="Units in Stock by Category" data={d.stock_by_category} />
-      <div>
-        <h3 className="font-semibold text-sm mb-2">Recent Stock Movement</h3>
-        <Table rows={d.recent_transactions} columns={[
-          { key: 'product_name', title: 'Product' },
-          { key: 'type', title: 'Type', render: r => <Badge value={r.type} /> },
-          { key: 'quantity', title: 'Qty' }, { key: 'created_at', title: 'Date' }]} />
+      <div className="lg:col-span-2 bg-white border border-zinc-300 border-t-4 border-t-orange-600 rounded-md overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200">
+          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-900">
+            Low stock alerts <span className="ml-1 font-mono text-orange-700">[{d.low_stock_count}]</span>
+          </h3>
+          <button onClick={() => go('lowstock')} className="text-[12px] font-bold uppercase tracking-wide text-orange-700 hover:underline">View all</button>
+        </div>
+        {d.low_stock.length === 0
+          ? <p className="px-4 py-6 text-[13px] text-zinc-500">All products are above their reorder level.</p>
+          : <ul className="divide-y divide-zinc-100">
+              {d.low_stock.slice(0, 7).map(p => <li key={p.id} className="px-4 py-2.5 hover:bg-orange-50/60">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13px] font-medium text-slate-900 truncate">{p.name}</span>
+                  <span className="font-mono text-[13px] font-bold text-red-600 tabular-nums whitespace-nowrap">{p.quantity} {p.unit}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] text-zinc-400">{p.sku} &middot; reorder at {p.reorder_level}</span>
+                  <StockBar quantity={p.quantity} reorder={p.reorder_level} />
+                </div>
+              </li>)}
+            </ul>}
       </div>
     </div>
   </div>
@@ -395,15 +441,17 @@ function LowStock() {
   const [rows, setRows] = useState([]); const [err, setErr] = useState('')
   useEffect(() => { api('/api/products/low-stock').then(setRows).catch(e => setErr(e.message)) }, [])
   return <div>
-    <h2 className="text-xl font-semibold mb-1">Low Stock Alerts</h2>
-    <p className="text-sm text-slate-500 mb-4">Products at or below their reorder level. Record a stock-in transaction when new supply arrives.</p>
+    <h2 className="text-lg font-bold uppercase tracking-wide text-slate-900 flex items-center gap-2.5 mb-1"><span className="w-2.5 h-5 bg-orange-600 inline-block" />Low Stock Alerts</h2>
+    <p className="text-[13px] text-zinc-500 mb-3">Products at or below their reorder level. Record a stock-in transaction when new supply arrives.</p>
     {err && <p className="text-red-600 text-sm mb-3">{err}</p>}
     <Table rows={rows} empty="All products are above their reorder level." columns={[
-      { key: 'sku', title: 'SKU' }, { key: 'name', title: 'Product' }, { key: 'category', title: 'Category' },
+      { key: 'sku', title: 'SKU', render: r => <span className="font-mono text-xs font-semibold">{r.sku}</span> },
+      { key: 'name', title: 'Product', render: r => <span className="font-medium text-slate-900">{r.name}</span> },
+      { key: 'category', title: 'Category' },
       { key: 'supplier_name', title: 'Supplier' },
-      { key: 'quantity', title: 'In Stock', render: r => <span className="font-semibold text-red-600">{r.quantity} {r.unit}</span> },
-      { key: 'reorder_level', title: 'Reorder Level' },
-      { key: 'cost_price', title: 'Cost', render: r => money(r.cost_price) }]} />
+      { key: 'quantity', title: 'In Stock', render: r => <span><span className="font-mono font-bold text-red-600 tabular-nums">{r.quantity} {r.unit}</span><StockBar quantity={r.quantity} reorder={r.reorder_level} /></span> },
+      { key: 'reorder_level', title: 'Reorder Level', render: r => <span className="font-mono tabular-nums">{r.reorder_level}</span> },
+      { key: 'cost_price', title: 'Cost', render: r => <span className="font-mono tabular-nums">{money(r.cost_price)}</span> }]} />
   </div>
 }
 
@@ -431,7 +479,7 @@ export default function App() {
     { key: 'transactions', label: 'Stock In / Out' }, { key: 'suppliers', label: 'Suppliers' },
     { key: 'lowstock', label: 'Low Stock Alerts' }]
   const categories = [...new Set(products.map(p => p.category).filter(Boolean))]
-  if (!authChecked) return <p className="text-sm text-slate-500 p-6">Loading...</p>
+  if (!authChecked) return <p className="text-xs text-zinc-500 font-mono uppercase tracking-wide p-6">Loading...</p>
   if (!user) return <LoginPage title="Warehouse Manager" subtitle="Inventory System" onLogin={setUser} />
   return <Shell title="Warehouse Manager" subtitle="Inventory System" nav={nav} view={view} setView={setView} user={user} onLogout={logout}>
     {view === 'dashboard' && <Dashboard go={setView} />}
@@ -457,12 +505,12 @@ export default function App() {
         { key: 'reorder_level', label: 'Reorder level', type: 'number', min: 0, default: 10 },
       ]}
       columns={[
-        { key: 'sku', title: 'SKU' },
-        { key: 'name', title: 'Product', render: r => <span>{r.name}{r.low_stock ? <span className="ml-2 text-xs font-medium text-red-600">LOW STOCK</span> : null}<span className="block text-xs text-slate-400">{r.supplier_name || 'No supplier'}</span></span> },
+        { key: 'sku', title: 'SKU', render: r => <span className="font-mono text-xs font-semibold text-slate-700">{r.sku}</span> },
+        { key: 'name', title: 'Product', render: r => <span className="font-medium text-slate-900">{r.name}{r.low_stock ? <span className="ml-2 font-mono text-[10px] font-bold uppercase tracking-wide bg-red-600 text-white px-1.5 py-0.5 rounded-sm">Low stock</span> : null}<span className="block text-xs text-zinc-400 font-normal">{r.supplier_name || 'No supplier'}</span></span> },
         { key: 'category', title: 'Category' },
-        { key: 'quantity', title: 'Stock', render: r => `${r.quantity} ${r.unit}` },
-        { key: 'cost_price', title: 'Cost', render: r => money(r.cost_price) },
-        { key: 'sale_price', title: 'Sale', render: r => money(r.sale_price) },
+        { key: 'quantity', title: 'Stock', render: r => <span><span className={`font-mono font-bold tabular-nums ${r.low_stock ? 'text-red-600' : 'text-slate-900'}`}>{Number(r.quantity).toLocaleString()} {r.unit}</span><span className="block font-mono text-[10px] text-zinc-400">reorder {r.reorder_level}</span><StockBar quantity={r.quantity} reorder={r.reorder_level} /></span> },
+        { key: 'cost_price', title: 'Cost', render: r => <span className="font-mono tabular-nums">{money(r.cost_price)}</span> },
+        { key: 'sale_price', title: 'Sale', render: r => <span className="font-mono tabular-nums">{money(r.sale_price)}</span> },
       ]} />}
     {view === 'transactions' && <CrudPage title="Stock Transactions" subtitle="Record stock in (supplier delivery) or stock out (dispatch). Product quantity updates automatically; dispatching more than available stock is blocked."
       endpoint="/api/transactions" addLabel="New Transaction" allowEdit={false} onChanged={loadOptions}
@@ -478,10 +526,12 @@ export default function App() {
         { key: 'note', label: 'Note' },
       ]}
       columns={[
-        { key: 'product_name', title: 'Product', render: r => <span>{r.product_name}<span className="block text-xs text-slate-400">{r.sku}</span></span> },
+        { key: 'product_name', title: 'Product', render: r => <span className="font-medium text-slate-900">{r.product_name}<span className="block font-mono text-[11px] text-zinc-400 font-normal">{r.sku}</span></span> },
         { key: 'type', title: 'Type', render: r => <Badge value={r.type} /> },
-        { key: 'quantity', title: 'Quantity' }, { key: 'reference', title: 'Reference' },
-        { key: 'note', title: 'Note' }, { key: 'created_at', title: 'Date' },
+        { key: 'quantity', title: 'Quantity', render: r => <span className={`font-mono font-bold tabular-nums ${r.type === 'in' ? 'text-emerald-700' : 'text-orange-700'}`}>{r.type === 'in' ? '+' : '-'}{Number(r.quantity).toLocaleString()}</span> },
+        { key: 'reference', title: 'Reference', render: r => <span className="font-mono text-xs">{r.reference || '-'}</span> },
+        { key: 'note', title: 'Note' },
+        { key: 'created_at', title: 'Date', render: r => <span className="font-mono text-xs">{r.created_at}</span> },
       ]} />}
     {view === 'suppliers' && <CrudPage title="Suppliers" subtitle="Supplier directory."
       endpoint="/api/suppliers" searchPlaceholder="Search supplier, contact or city..." onChanged={loadOptions}
@@ -490,7 +540,7 @@ export default function App() {
         { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email', type: 'email' }, { key: 'city', label: 'City' },
       ]}
       columns={[
-        { key: 'name', title: 'Supplier' }, { key: 'contact_person', title: 'Contact' },
+        { key: 'name', title: 'Supplier', render: r => <span className="font-medium text-slate-900">{r.name}</span> }, { key: 'contact_person', title: 'Contact' },
         { key: 'phone', title: 'Phone' }, { key: 'email', title: 'Email' }, { key: 'city', title: 'City' },
       ]} />}
     {view === 'lowstock' && <LowStock />}
